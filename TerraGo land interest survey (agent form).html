@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TerraGo land interest survey (agent form)</title>
+<meta name="claude:search" content="A step-by-step mobile form that field agents fill in with a customer to capture interest in buying land. It asks whether they want land, why not, what it is for, which road, why that road and what size. It takes no personal details. Styled like the AfrikCap apply-online form, in deep green and cream with chip buttons.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{--green:#0E5A42;--deep:#0B3B2C;--lime:#C8E26B;--cream:#F7F5EE;--ink:#13241C;--muted:#4A5C53;--line:#DCE2DA;--field:#B9C4BB;--err:#B42318}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--deep);display:flex;justify-content:center;align-items:center;min-height:100dvh}
+.app{width:100%;max-width:430px;height:100dvh;background:var(--cream);display:flex;flex-direction:column;overflow:hidden}
+@media (min-width:600px){.app{height:min(880px,calc(100dvh - 48px));border-radius:24px;box-shadow:0 20px 60px rgba(0,0,0,.35)}}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(14px + env(safe-area-inset-top)) 20px 10px}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{width:30px;height:30px;border-radius:8px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:17px}
+.brand b{font-size:18px;color:var(--green)}
+.agent{font-size:12px;font-weight:600;color:var(--green);background:#E3EEDB;border-radius:999px;padding:6px 10px}
+.mono{font-family:'JetBrains Mono',monospace;font-size:11.5px;letter-spacing:.06em;color:#3E5248}
+#prog{padding:0 20px 12px}
+.bar{height:6px;border-radius:3px;background:#DDE3DA;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:6px;background:var(--green);border-radius:3px;transition:width .25s}
+main{flex:1;overflow-y:auto;padding:6px 20px 24px}
+.scr{display:flex;flex-direction:column;gap:18px}
+h1{margin:4px 0 0;font-size:25px;line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--deep)}
+.sub{margin:0;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.fld{display:flex;flex-direction:column;gap:8px}
+.lbl{font-size:14px;font-weight:600}
+.opt{font-weight:500;color:#56665D}
+.help{font-size:12.5px;line-height:1.45;color:var(--muted);margin:0}
+.in{width:100%;padding:12px 14px;border:1.5px solid var(--field);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink);min-height:46px}
+.in:focus,button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+.list{display:flex;flex-direction:column;gap:8px}
+.ch{text-align:left;display:flex;align-items:center;gap:12px;padding:13px 14px;min-height:50px;border-radius:12px;border:1.5px solid var(--field);background:#fff;color:var(--ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer;width:100%}
+.ch i{flex:none;width:20px;height:20px;border:2px solid #8FA396;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.ch.multi i{border-radius:5px}
+.ch[aria-pressed=true]{border-color:var(--green);background:#F1F7EA}
+.ch[aria-pressed=true] i{background:var(--green);border-color:var(--green)}
+.ch[aria-pressed=true] i::after{content:'';width:8px;height:8px;border-radius:50%;background:#fff}
+.ch.multi[aria-pressed=true] i::after{width:9px;height:5px;border-radius:0;background:none;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.ch[disabled]{opacity:.45;cursor:not-allowed}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big .ch{justify-content:center;font-size:17px;min-height:64px}
+.big .ch i{display:none}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:14px}
+.note{background:#EAF2E4;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.45;color:#23412F}
+.ck{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45}
+.ck input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--green);flex:none}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #E3E8E1;font-size:13.5px}
+.row span:first-child{color:var(--muted)}.row span:last-child{font-weight:600;text-align:right;overflow-wrap:anywhere}
+.row:last-child{border-bottom:0}
+.done-ic{width:64px;height:64px;border-radius:50%;background:var(--lime);display:flex;align-items:center;justify-content:center}
+.ghost{align-self:flex-start;background:none;border:1.5px solid var(--green);color:var(--green);border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:40px}
+footer{padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--cream);display:flex;flex-direction:column;gap:10px}
+.err{color:var(--err);font-size:13px;line-height:1.4}
+.navb{display:flex;gap:10px}
+.btn{min-height:50px;border-radius:12px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.btn.back{flex:none;padding:0 18px;border:1.5px solid var(--green);background:#fff;color:var(--green)}
+.btn.next{flex:1;border:0;background:var(--green);color:#fff}
+.demo-tag{font-size:11px;color:#C9D8CF;text-align:center;position:fixed;bottom:8px;left:0;right:0;pointer-events:none}
+@media (max-width:599px){.demo-tag{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="logo" aria-hidden="true">A</div><b>AfrikCap</b></div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span class="agent" title="Taken from the agent's login">Agent · demo</span>
+      <button type="button" class="ghost" data-act="demo" style="align-self:center">Demo data</button>
+    </div>
+  </header>
+  <div id="prog"></div>
+  <main id="body" aria-live="polite"></main>
+  <footer id="nav"></footer>
+</div>
+<div class="demo-tag">Demo of the agent land survey for TerraGo · placeholder data only · nothing is submitted</div>
+
+<script>
+{
+  'use strict';
+  // ---------- Questions (TerraGo's list, wording tidied) ----------
+  const Q = {
+    interest: { t: 'Are you interested in buying land?', o: ['Yes', 'No'] },
+    whyNot: { t: 'Why not?', o: ['Too expensive', 'Other investment priorities', 'I already have land', 'Too much fraud in land purchase', 'Other'], multi: true },
+    purpose: { t: 'What do you want the land for?', o: ['Farming', 'Build a home for myself', 'Build a home for my extended family', 'Land banking / investment', 'Other'] },
+    road: { t: 'Along which road would you buy it?', o: ['Masaka Road', 'Gulu Road', 'Hoima Road', 'Fort Portal Road', 'Jinja Road', 'Gayaza Road', 'Other'] },
+    roadWhy: { t: 'Why that road?', o: ['I already have property there', 'I come from there', 'I work there', 'I have family there', 'It is a busy road / the area is developing', 'The land is fertile', 'Other'], multi: true, max: 2 },
+    size: { t: 'What size of land are you interested in?', o: ['50 × 100 ft (one plot)', 'Two 50 × 100 ft plots', '1 acre', '1 to 2 acres', 'More than 2 acres'] }
+  };
+  const OTHER = { whyNot: 'whyNotOther', purpose: 'purposeOther', road: 'roadOther', roadWhy: 'roadWhyOther' };
+  const PATH_NO = ['interest', 'whyNot', 'review'];
+  const PATH_YES = ['interest', 'purpose', 'road', 'roadWhy', 'size', 'review'];
+  const TITLE = { interest: 'Interest', whyNot: 'Reason', purpose: 'Land use', road: 'Road', roadWhy: 'Why this road', size: 'Land size', review: 'Review' };
+
+  let S;
+  const blank = () => ({ i: 0, done: false, err: '', f: { interest: '', whyNot: [], whyNotOther: '', purpose: '', purposeOther: '', road: '', roadOther: '', roadWhy: [], roadWhyOther: '', size: '' } });
+  S = blank();
+  const path = () => S.f.interest === 'No' ? PATH_NO : PATH_YES;
+  const cur = () => path()[S.i];
+
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const one = (k, v) => v === 'Other' ? 'Other: ' + (S.f[OTHER[k]] || '—') : v;
+  const val = k => Array.isArray(S.f[k]) ? S.f[k].map(v => one(k, v)).join(' · ') : one(k, S.f[k]);
+  const hasOther = k => Array.isArray(S.f[k]) ? S.f[k].indexOf('Other') >= 0 : S.f[k] === 'Other';
+
+  function choices(k, big) {
+    const q = Q[k], multi = !!q.multi, sel = S.f[k];
+    const btns = q.o.map(o => {
+      const on = multi ? sel.indexOf(o) >= 0 : sel === o;
+      const off = multi && q.max && !on && sel.length >= q.max;
+      return '<button type="button" class="ch' + (multi ? ' multi' : '') + '" data-act="pick" data-k="' + k + '" data-v="' + esc(o) + '" aria-pressed="' + on + '"' + (off ? ' disabled' : '') + '><i aria-hidden="true"></i>' + esc(o) + '</button>';
+    }).join('');
+    let h = '<div class="' + (big ? 'big' : 'list') + '" role="group" aria-label="' + esc(q.t) + '">' + btns + '</div>';
+    if (OTHER[k] && hasOther(k)) h += '<label class="fld"><span class="lbl">Please state</span><input class="in" data-k="' + OTHER[k] + '" value="' + esc(S.f[OTHER[k]]) + '" placeholder="Type the customer\'s answer"></label>';
+    return h;
+  }
+
+  const SCREENS = {
+    interest: () => '<h1>' + Q.interest.t + '</h1><p class="sub">Ask the customer each question and tap their answer. It takes about a minute.</p>' + choices('interest', true),
+    whyNot: () => '<h1>Why are you not interested?</h1><p class="sub">Pick all that apply.</p>' + choices('whyNot'),
+    purpose: () => '<h1>' + Q.purpose.t + '</h1>' + choices('purpose'),
+    road: () => '<h1>' + Q.road.t + '</h1><p class="sub">The main road the land would be off.</p>' + choices('road'),
+    roadWhy: () => '<h1>Why ' + esc(S.f.road === 'Other' ? (S.f.roadOther || 'that road') : S.f.road) + '?</h1><p class="sub">Pick up to 2 that apply most. <b>' + S.f.roadWhy.length + ' of 2</b> chosen.</p>' + choices('roadWhy'),
+    size: () => '<h1>' + Q.size.t + '</h1>' + choices('size'),
+    review: () => {
+      const f = S.f, r = [];
+      const add = (k, v) => { if (v) r.push('<div class="row"><span>' + k + '</span><span>' + esc(v) + '</span></div>'); };
+      add('Interested in land', f.interest);
+      if (f.interest === 'No') add('Reason', val('whyNot'));
+      else {
+        add('Land for', val('purpose')); add('Road', val('road')); add('Why this road', val('roadWhy')); add('Size', f.size);
+      }
+      add('Captured by', 'Agent from login (demo)');
+      return '<h1>Check the answers</h1><p class="sub">Tap Back to change anything.</p><div class="card" style="gap:0;padding:4px 16px">' + r.join('') + '</div>' ;
+    }
+  };
+
+  function missing() {
+    const f = S.f, k = cur(), m = [];
+    if (Q[k]) {
+      if (Q[k].multi ? !f[k].length : !f[k]) m.push('an answer');
+      if (OTHER[k] && hasOther(k) && !f[OTHER[k]].trim()) m.push('what "Other" is');
+    }
+    return m;
+  }
+
+  const bodyEl = document.getElementById('body'), progEl = document.getElementById('prog'), navEl = document.getElementById('nav');
+  function render(top) {
+    if (S.done) {
+      progEl.style.display = navEl.style.display = 'none';
+      const yes = S.f.interest === 'Yes';
+      bodyEl.innerHTML = '<div class="scr" style="padding-top:24px"><div class="done-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#0B3B2C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></div>' +
+        '<h1>' + (yes ? 'Lead saved' : 'Response saved') + '</h1><p class="sub">Reference <b style="font-family:\'JetBrains Mono\',monospace">' + (yes ? 'LD-DEMO-0001' : 'SV-DEMO-0001') + '</b></p>' +
+        '<div class="note">Thank the customer for their time.' + (yes ? ' They can see TerraGo\'s plots on its website.' : '') + '</div>' +
+        '<button type="button" class="ghost" data-act="restart">Survey the next customer</button></div>';
+      if (top) bodyEl.scrollTop = 0; return;
+    }
+    const p = path(), k = cur(), n = S.f.interest ? p.length : '?';
+    progEl.style.display = navEl.style.display = '';
+    progEl.innerHTML = '<div class="mono">Step ' + (S.i + 1) + ' of ' + n + ' · ' + TITLE[k] + '</div><div class="bar"><i style="width:' + (S.f.interest ? ((S.i + 1) / p.length * 100) : 12) + '%"></i></div>';
+    bodyEl.innerHTML = '<div class="scr">' + SCREENS[k]() + '</div>';
+    navEl.innerHTML = (S.err ? '<div class="err" role="alert">' + esc(S.err) + '</div>' : '') + '<div class="navb">' +
+      (S.i > 0 ? '<button type="button" class="btn back" data-act="back">Back</button>' : '') +
+      '<button type="button" class="btn next" data-act="next">' + (k === 'review' ? 'Save' : 'Continue') + '</button></div>';
+    if (top) bodyEl.scrollTop = 0;
+  }
+
+  function demo() {
+    Object.assign(S.f, { interest: 'Yes', purpose: 'Build a home for myself', road: 'Gayaza Road', roadWhy: ['I work there', 'It is a busy road / the area is developing'], size: '50 × 100 ft (one plot)' });
+    S.err = ''; render(false);
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT') return;
+    const a = b.dataset.act, k = b.dataset.k, v = b.dataset.v;
+    if (a === 'pick') {
+      if (Q[k].multi) { const arr = S.f[k], i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else if (!Q[k].max || arr.length < Q[k].max) arr.push(v); }
+      else {
+        S.f[k] = S.f[k] === v ? '' : v;
+        if (k === 'interest') S.i = 0;
+      }
+      S.err = ''; render(false);
+    }
+    else if (a === 'demo') demo();
+    else if (a === 'restart') { S = blank(); render(true); }
+    else if (a === 'back') { S.i = Math.max(S.i - 1, 0); S.err = ''; render(true); }
+    else if (a === 'next') {
+      const m = missing();
+      if (m.length) { S.err = 'Please add ' + m.join(', ') + '.'; render(false); return; }
+      if (cur() === 'review') S.done = true; else S.i++;
+      S.err = ''; render(true);
+    }
+  });
+  document.addEventListener('input', e => {
+    const t = e.target, k = t.dataset && t.dataset.k; if (!k || t.dataset.act) return;
+    S.f[k] = t.value;
+    if (S.err) { S.err = ''; const er = navEl.querySelector('.err'); if (er) er.remove(); }
+  });
+  render(true);
+}
+</script>
+</body>
+</html>
